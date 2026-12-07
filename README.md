@@ -20,8 +20,8 @@ including a typed API client. Copy it to start your own.
 
 ## Documentation
 
-How OCEAn adds quantities from event attributes and CSV files, and what it creates
-on the way, is described in [`docs/`](docs/README.md).
+The sOCEL format, its taxonomies and units, and how OCEAn adds quantities from event
+attributes and CSV files, are described in [`docs/`](docs/README.md).
 
 ## Getting started
 

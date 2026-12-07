@@ -4,8 +4,7 @@ How OCEAn adds flow quantities to a log from event attributes and CSV files: the
 steps it takes, the choices it offers, and when it creates objects, events and
 relations that were not in the log.
 
-The format itself is described in
-[`backend-modules/ocean/README.md`](../backend-modules/ocean/README.md). In short, a
+The format itself is described in [The sOCEL format](socel-format.md). In short, a
 quantity belongs to an **event**, an **origin** (an object), and a **flow**. A
 negative quantity is consumed by the event, and a positive one is produced.
 
@@ -36,7 +35,7 @@ flowchart LR
    resources can be origins.
 2. **Sources:** add event attributes, a CSV file or both.
 3. **Flows:** give new flows a type and a unit from the
-   [unit list](../backend-modules/ocean/src/ocelescope_module_ocean/domain/units.py).
+   [unit list](socel-format.md#units).
 4. **Check:** the backend tries out the whole draft on a copy of the log, without
    saving it. This runs again whenever something relevant changes.
 5. **Review:** shows changed classes, renamed flows and changed units, and the
@@ -75,6 +74,10 @@ You choose one attribute of one **activity**, a **direction** and a **flow**.
 
 **Events without a value** for the attribute get no quantity. A value that isn't a
 number is reported as an **invalid quantity**.
+
+The backend also refuses an attribute that no event of the activity has, one with a
+negative value, and a chosen origin type that isn't a process resource or that no
+event of the activity is linked to.
 
 ### How the origin is chosen
 
