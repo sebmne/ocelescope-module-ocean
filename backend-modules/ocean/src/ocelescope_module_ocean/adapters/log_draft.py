@@ -24,10 +24,17 @@ from ocelescope_backend.app.sse_manager import InvalidationRequest, sse_manager
 
 from ocelescope_module_ocean.adapters.csv_file import CSV_TABLE, load_csv
 from ocelescope_module_ocean.adapters.extension import (
+    DUMMY_LINK,
+    DUMMY_TYPE,
     EVENT_CLASSES_TABLE,
     FLOW_COL,
     FLOWS_TABLE,
+    INTERVAL_ATTRIBUTES,
+    INTERVAL_LINK,
+    INTERVAL_PREFIX,
+    IS_INTERVAL,
     OBJECT_CLASSES_TABLE,
+    ORIGIN_LINK,
     QUANTITIES_TABLE,
     QUANTITY_COL,
     SOCEL,
@@ -60,19 +67,6 @@ from ocelescope_module_ocean.services.editing import LogTypes
 _CLASSES = (
     (EVENT_CLASSES_TABLE, ACTIVITY_COL, "events"),
     (OBJECT_CLASSES_TABLE, OTYPE_COL, "objects"),
-)
-
-# How generated objects, events and relations are named.
-DUMMY_TYPE = "Dummy Object"
-DUMMY_LINK = "dummy origin"
-INTERVAL_LINK = "measured object"
-ORIGIN_LINK = "origin"
-INTERVAL_PREFIX = "e_iv_"
-INTERVAL_ATTRIBUTES = ("start_time", "end_time")
-# The dummy events of intervals, among all events.
-_IS_INTERVAL = (
-    f'starts_with("{EID_COL}", \'{INTERVAL_PREFIX}\') AND "{EID_COL}" IN '
-    f'(SELECT "{EID_COL}" FROM e2o WHERE "{E2O_QUALIFIER}" = \'{INTERVAL_LINK}\')'
 )
 
 _STAGED = "staged_quantities"
@@ -497,7 +491,7 @@ class SessionLogDraft:
         start, end = (utc_timestamp(f"CAST({name} AS VARCHAR)") for name in INTERVAL_ATTRIBUTES)
         return (
             f'SELECT "{OID_COL}", "{FLOW_COL}", {start}, {end} '
-            f'FROM {QUANTITIES_TABLE} JOIN events USING ("{EID_COL}") WHERE {_IS_INTERVAL}'
+            f'FROM {QUANTITIES_TABLE} JOIN events USING ("{EID_COL}") WHERE {IS_INTERVAL}'
         )
 
     def _add_interval_events(self) -> None:
@@ -543,7 +537,7 @@ class SessionLogDraft:
         """Of the events and objects in `removed`, drop those this module generated
         and no quantity uses any more, with their relations."""
         dummies = {
-            "events": (EID_COL, _IS_INTERVAL),
+            "events": (EID_COL, IS_INTERVAL),
             "objects": (OID_COL, f"\"{OTYPE_COL}\" = '{DUMMY_TYPE}'"),
         }
         for table, (column, is_dummy) in dummies.items():

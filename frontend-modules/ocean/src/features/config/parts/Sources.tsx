@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   Badge,
   Button,
+  DirectionIcon,
   FixedTable,
   Flex,
   IconButton,
@@ -21,7 +22,6 @@ import { isSourceValid } from "../model/status";
 import CheckIssues from "./CheckIssues";
 import CsvDialog from "./CsvDialog";
 import { CsvOriginBadges } from "./CsvOrigins";
-import DirectionIcon from "./DirectionIcon";
 import OriginBadge from "./OriginBadge";
 import SourceDialog from "./SourceDialog";
 

@@ -9,7 +9,13 @@ files do not store empty ones.
 """
 
 from ocelescope import OCEL, Extension
-from ocelescope.ocel.constants.pm4py import ACTIVITY_COL, EID_COL, OID_COL, OTYPE_COL
+from ocelescope.ocel.constants.pm4py import (
+    ACTIVITY_COL,
+    E2O_QUALIFIER,
+    EID_COL,
+    OID_COL,
+    OTYPE_COL,
+)
 
 from ocelescope_module_ocean.domain.classes import Classes
 from ocelescope_module_ocean.domain.flows import Flow
@@ -24,6 +30,19 @@ TYPE_COL = "socel:flow_type"
 UNIT_COL = "socel:unit"
 QUANTITY_COL = "socel:quantity"
 CLASS_COL = "socel:class"
+
+# How the objects, events and relations that the module generates are named.
+DUMMY_TYPE = "Dummy Object"
+DUMMY_LINK = "dummy origin"
+INTERVAL_LINK = "measured object"
+ORIGIN_LINK = "origin"
+INTERVAL_PREFIX = "e_iv_"
+INTERVAL_ATTRIBUTES = ("start_time", "end_time")
+# SQL: whether the event "ocel:eid" is the dummy event of an interval.
+IS_INTERVAL = (
+    f'(starts_with("{EID_COL}", \'{INTERVAL_PREFIX}\') AND "{EID_COL}" IN '
+    f'(SELECT "{EID_COL}" FROM e2o WHERE "{E2O_QUALIFIER}" = \'{INTERVAL_LINK}\'))'
+)
 
 
 class SOCEL(OCEL):

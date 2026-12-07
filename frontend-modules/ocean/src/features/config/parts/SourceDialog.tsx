@@ -1,11 +1,11 @@
 import { OptionPicker } from "@ocelescope/core";
-import { ArrowDownToLineIcon, ArrowUpFromLineIcon } from "lucide-react";
 import { useState } from "react";
 import type { Direction } from "../../../api/ocean";
 import {
   Button,
   CardSelector,
   Dialog,
+  DirectionIcon,
   Field,
   Flex,
   SegmentedControl,
@@ -27,8 +27,16 @@ import { chooseActivity, chooseAttribute, progressOf, type SourceForm } from "..
 import UnitPicker from "./UnitPicker";
 
 const DIRECTIONS = [
-  { value: "consumed" as const, title: "Consumed", icon: <ArrowDownToLineIcon size={18} /> },
-  { value: "produced" as const, title: "Produced", icon: <ArrowUpFromLineIcon size={18} /> },
+  {
+    value: "consumed" as const,
+    title: "Consumed",
+    icon: <DirectionIcon direction="consumed" size={18} />,
+  },
+  {
+    value: "produced" as const,
+    title: "Produced",
+    icon: <DirectionIcon direction="produced" size={18} />,
+  },
 ];
 
 const option = (value: string) => ({ value, label: value });

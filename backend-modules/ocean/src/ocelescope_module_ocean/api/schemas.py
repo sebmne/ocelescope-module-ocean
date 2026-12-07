@@ -1,11 +1,12 @@
 """Requests and responses, in camelCase. Responses are read off domain values."""
 
+from datetime import datetime
 from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
 
-from ocelescope_module_ocean.domain import classes, flows, taxonomy
+from ocelescope_module_ocean.domain import classes, flows, quantities, taxonomy
 from ocelescope_module_ocean.services import editing
 
 type Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -258,6 +259,61 @@ class CheckResult(ApiModel):
     issues: tuple[RowIssue, ...]
     origins: tuple[StagedOrigin, ...]
     csv: CsvFacts | None
+
+
+class FlowTotals(ApiModel):
+    """A flow's quantities in the log as it is filtered: how many, the sum of those
+    consumed (negative) and produced, and how much of both, without sign, is at
+    dummy objects."""
+
+    flow: FlowDefinition
+    quantities: int
+    consumed: float
+    produced: float
+    at_dummies: float
+
+
+class Cell(ApiModel):
+    """The quantities of the events of an activity at objects of a type."""
+
+    activity: str
+    object_type: str
+    is_interval: bool
+    is_dummy: bool
+    quantities: int
+    consumed: float
+    produced: float
+
+
+class Period(ApiModel):
+    """What a series consumed (negative) and produced in the period from `start`.
+    A series of null holds all those that are not among the largest."""
+
+    start: datetime
+    series: str | None
+    consumed: float
+    produced: float
+
+
+class TimeSeries(ApiModel):
+    unit: quantities.TimeUnit
+    every: int
+    periods: tuple[Period, ...]
+
+
+class QuantityRow(ApiModel):
+    event: str
+    activity: str
+    time: datetime
+    object: str
+    object_type: str
+    is_dummy: bool
+    quantity: float
+
+
+class RowPage(ApiModel):
+    rows: tuple[QuantityRow, ...]
+    total: int
 
 
 class CreatedLog(ApiModel):

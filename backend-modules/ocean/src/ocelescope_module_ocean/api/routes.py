@@ -1,14 +1,17 @@
 """Making sOCELs out of OCELs, and changing them."""
 
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from ocelescope_backend.app.dependencies import ApiOcel, ApiSession, ocel_as
 
 from ocelescope_module_ocean.adapters.csv_file import csv_flows, csv_preview
 from ocelescope_module_ocean.adapters.extension import SOCEL
 from ocelescope_module_ocean.adapters.log_draft import copy_of, edit_original
+from ocelescope_module_ocean.adapters.quantities import Quantities
 from ocelescope_module_ocean.api.schemas import (
+    Cell,
     CheckResult,
     Classes,
     CreatedLog,
@@ -18,12 +21,16 @@ from ocelescope_module_ocean.api.schemas import (
     CsvPreview,
     DeriveSocelRequest,
     EditSocelRequest,
+    FlowTotals,
+    RowPage,
     SavedFlow,
     Socel,
     Taxonomies,
     TaxonomyNode,
+    TimeSeries,
     Unit,
 )
+from ocelescope_module_ocean.domain.quantities import Scope, SeriesKey, TimeUnit
 from ocelescope_module_ocean.domain.taxonomy import (
     EVENT_TAXONOMY,
     FLOW_TAXONOMY,
@@ -118,3 +125,57 @@ def preview_csv(body: CsvContent) -> CsvPreview:
 def read_csv_flows(body: CsvFlowColumn) -> tuple[CsvFlow, ...]:
     """The flows that a column of a CSV file names."""
     return tuple(CsvFlow.model_validate(flow) for flow in csv_flows(body.content, body.column))
+
+
+def scope(
+    flow: str,
+    activity: str | None = None,
+    object_type: Annotated[str | None, Query(alias="objectType")] = None,
+    object_id: Annotated[str | None, Query(alias="object")] = None,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> Scope:
+    """The quantities of a flow, of the activity, object type and object if given,
+    and of events within [start, end)."""
+    return Scope(flow, activity, object_type, object_id, start, end)
+
+
+type ApiScope = Annotated[Scope, Depends(scope)]
+
+
+@router.get("/logs/{ocel_id}/quantities/flows", operation_id="getFlowTotals")
+def flow_totals(socel: ApiSocel) -> tuple[FlowTotals, ...]:
+    """Every flow with the sums of its quantities in the log as it is filtered."""
+    return tuple(FlowTotals.model_validate(totals) for totals in Quantities(socel).flow_totals())
+
+
+@router.get("/logs/{ocel_id}/quantities/cells", operation_id="getQuantityCells")
+def quantity_cells(socel: ApiSocel, scope: ApiScope) -> tuple[Cell, ...]:
+    """The scope's quantities by activity and object type."""
+    return tuple(Cell.model_validate(cell) for cell in Quantities(socel).cells(scope))
+
+
+@router.get("/logs/{ocel_id}/quantities/time", operation_id="getQuantityTime")
+def quantity_time(
+    socel: ApiSocel,
+    scope: ApiScope,
+    by: SeriesKey = "activity",
+    unit: TimeUnit | None = None,
+    every: Annotated[int, Query(ge=1)] = 1,
+) -> TimeSeries:
+    """The scope's quantities per period, by activity, object type or object. Without
+    a unit, the shortest one that gives at most 120 periods is taken; at most
+    1000 periods are given. An interval's quantity is spread over the
+    periods it lasts."""
+    return TimeSeries.model_validate(Quantities(socel).time_series(scope, by, unit, every))
+
+
+@router.get("/logs/{ocel_id}/quantities/rows", operation_id="getQuantityRows")
+def quantity_rows(
+    socel: ApiSocel,
+    scope: ApiScope,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(alias="pageSize", ge=1, le=500)] = 50,
+) -> RowPage:
+    """The scope's quantities in the order of their events' time, a page at a time."""
+    return RowPage.model_validate(Quantities(socel).rows(scope, page, page_size))

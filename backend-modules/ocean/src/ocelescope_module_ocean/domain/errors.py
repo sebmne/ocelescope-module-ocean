@@ -110,6 +110,11 @@ class NotAResourceError(InvalidInputError):
         super().__init__(f"The object type {name!r} is not a process resource.")
 
 
+class TooManyPeriodsError(InvalidInputError):
+    def __init__(self, limit: int) -> None:
+        super().__init__(f"The time is split into more than {limit} periods; take longer ones.")
+
+
 class NoQuantitiesError(InvalidInputError):
     def __init__(self) -> None:
         super().__init__("There are no flow quantities to add.")

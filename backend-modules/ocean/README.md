@@ -36,6 +36,10 @@ Domain errors belong to one of three categories, which `api/errors.py` answers w
 | POST `/logs/{ocel_id}/derivations` | New sOCEL from an OCEL as currently filtered |
 | PATCH `/logs/{ocel_id}/socel` | Edit the original sOCEL: classes, then removals, changes and additions of flows |
 | POST `/logs/{ocel_id}/check` | What edits would add to an OCEL or sOCEL: rows with issues, the origins of quantities, and what a CSV file holds. Nothing is saved |
+| GET `/logs/{ocel_id}/quantities/flows` | Every flow with how many quantities it has, the sums of those consumed (negative) and produced, and how much is at dummy objects |
+| GET `/logs/{ocel_id}/quantities/cells` | A flow's quantities by activity and object type |
+| GET `/logs/{ocel_id}/quantities/time` | A flow's quantities per period, by activity, object type or object; at most 1,000 periods and 10 series, the rest summed |
+| GET `/logs/{ocel_id}/quantities/rows` | A flow's quantities by time, a page at a time |
 | POST `/csv-preview` | The columns of a CSV file, and its first rows |
 | POST `/csv-flows` | The flows that a column of a CSV file names, with their number of rows; at most 100 |
 
@@ -44,6 +48,13 @@ one request is saved, or nothing is. Invalid rows are counted by reason, with
 up to three examples as they were written. Objects that are no process resources
 are also counted by type. Edits work on an in-memory copy of the log, so they need
 memory for the whole log.
+
+The `quantities` endpoints read the log as it is filtered, and count only
+quantities whose event and object it still has. All but `flows` take a scope:
+`flow`, and optionally `activity`, `objectType`, `object`, and `start` and `end` for
+events in that time. An interval's event belongs to every period it overlaps, and
+its quantity is spread over them. The page that uses them is described in
+[`docs/quantities-page.md`](../../docs/quantities-page.md).
 
 ### Request fields
 
