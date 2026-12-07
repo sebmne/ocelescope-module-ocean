@@ -18,6 +18,11 @@ including a typed API client. Copy it to start your own.
 - [uv](https://docs.astral.sh/uv/) (Python ≥ 3.11)
 - [pnpm](https://pnpm.io/) ≥ 8 and Node ≥ 20
 
+## Documentation
+
+How OCEAn adds quantities from event attributes and CSV files, and what it creates
+on the way, is described in [`docs/`](docs/README.md).
+
 ## Getting started
 
 ```bash
@@ -41,12 +46,12 @@ The backend runs on <http://localhost:8000>, the frontend on
 | `pnpm run build:modules` | Builds local frontend modules (regenerates their API clients). |
 | `pnpm run format` | Formats everything: Biome for the frontend, ruff for the backend (also sorts imports). |
 | `pnpm run check:backend` | ruff lint, pyright, import-linter architecture contracts, and pytest. |
-| `pnpm run check:frontend` | Biome lint, the type check, and the dependency-cruiser architecture rules. |
+| `pnpm run check:frontend` | Biome lint, the type check, the dependency-cruiser architecture rules, and the tests of the features' rules (Node's own test runner, Node ≥ 24). |
 
 ## Adding a module
 
 **Frontend** — create a package in `frontend-modules/` (use
-`frontend-modules/socel` as a reference), then in `app/`:
+`frontend-modules/ocean` as a reference), then in `app/`:
 
 1. add it to `dependencies` (`"@instance/your-module": "workspace:*"`),
 2. add a path alias to its `src/index.ts` in `app/tsconfig.json`,
@@ -60,9 +65,10 @@ its entry point in `pyproject.toml`, add it to the root `pyproject.toml`
 (`orval.config.ts`, `src/lib/fetcher.ts` and a `generate:api` script) like the
 Ocelescope docs describe.
 
-The frontend layout of `frontend-modules/socel` is described at the top of its
+The frontend layout of `frontend-modules/ocean` is described at the top of its
 `.dependency-cruiser.cjs`, which also enforces it: pages compose features, a
-feature folder holds its components, hooks and helpers together, and
+feature folder holds its rules (`model/`, plain and tested), requests (`data/`) and
+screens (`steps/`, `parts/`) together, and
 `components/` is the only place that knows the component library.
 
 ### Dependency versions

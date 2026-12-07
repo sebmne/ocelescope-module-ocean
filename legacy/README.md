@@ -25,8 +25,9 @@ components and pickers. The backend's own import contracts (`lint-imports` in
 It was written against Ocelescope 0.8 and has not been ported since. To run it
 again:
 
-1. Move the two `ocean` folders next to the live module (`backend-modules/`,
-   `frontend-modules/`); the workspace globs then pick them up.
+1. Rename the two `ocean` folders, their packages and the module key: the live
+   module uses the same names now. Then move them next to it (`backend-modules/`,
+   `frontend-modules/`); the workspace globs pick them up.
 2. Add `ocelescope-module-ocean` to the root `pyproject.toml` (dependency and a
    `{ workspace = true }` source) and the module to `app/ocelescope.config.ts`.
 3. Port it to the Ocelescope version in use: since 0.10 a backend module's

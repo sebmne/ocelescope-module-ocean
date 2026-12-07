@@ -21,8 +21,8 @@
       "@/*": [
         "./*"
       ],
-      "@instance/socel-module": [
-        "../frontend-modules/socel/src/index.ts"
+      "@instance/ocean-module": [
+        "../frontend-modules/ocean/src/index.ts"
       ]
     }
   },

@@ -2,17 +2,23 @@
 	"base_path": "event_logs",
 	"event_logs": [
 		{
+			"key": "hingeProduction",
+			"name": "Hinge Production (sOCEL)",
+			"version": "3",
+			"file": "hinge_production_socel.db"
+		},
+		{
+			"key": "containerLogisticsSustainability",
+			"name": "Container Logistics (synthetic sustainability data)",
+			"version": "1",
+			"file": "container_logistics_sustainability.db"
+		},
+		{
 			"key": "containerLogistics",
 			"name": "Container Logistics",
 			"version": "3",
 			"file": "container_logistics.db",
 			"url": "https://zenodo.org/records/18373888"
-		},
-		{
-			"key": "hingeProduction",
-			"name": "Hinge Production (sOCEL)",
-			"version": "2",
-			"file": "socel_hinge_v2_taxonomy_clean.db"
 		}
 	]
 }

@@ -1,0 +1,64 @@
+[project]
+name = "ocelescope-module-ocean"
+version = "0.1.0"
+description = "OCEAn: sustainability analysis of object-centric event logs for Ocelescope"
+requires-python = ">=3.13"
+dependencies = [
+  "ocelescope-backend>=0.10.1,<0.11.0",
+  "pydantic>=2.11",
+]
+
+[project.entry-points."ocelescope_backend.modules"]
+oceanV1 = "ocelescope_module_ocean.module:Ocean"
+
+[build-system]
+requires = ["uv_build>=0.11.20,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.ruff]
+line-length = 100
+# The READMEs align their code comments by hand.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pyright]
+include = ["src", "tests"]
+# The integration tests import from their conftest.py by module name, as pytest runs them.
+extraPaths = ["src", "tests/integration"]
+typeCheckingMode = "standard"
+
+# The layers, enforced by `pnpm run check:backend` (repository root).
+[tool.importlinter]
+root_package = "ocelescope_module_ocean"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: module -> api -> adapters -> services -> domain"
+type = "layers"
+layers = [
+  "ocelescope_module_ocean.module",
+  "ocelescope_module_ocean.api",
+  "ocelescope_module_ocean.adapters",
+  "ocelescope_module_ocean.services",
+  "ocelescope_module_ocean.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Services and domain know no database, host or web framework"
+type = "forbidden"
+source_modules = ["ocelescope_module_ocean.services", "ocelescope_module_ocean.domain"]
+forbidden_modules = [
+  "duckdb",
+  "fastapi",
+  "ocelescope",
+  "ocelescope_backend",
+  "pydantic",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

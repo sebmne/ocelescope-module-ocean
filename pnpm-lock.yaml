@@ -95,9 +95,9 @@ importers:
 
   app:
     dependencies:
-      '@instance/socel-module':
+      '@instance/ocean-module':
         specifier: workspace:*
-        version: link:../frontend-modules/socel
+        version: link:../frontend-modules/ocean
       '@mantine/charts':
         specifier: 'catalog:'
         version: 9.6.2(@mantine/core@9.6.2(@mantine/hooks@9.6.2(react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@mantine/hooks@9.6.2(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(recharts@3.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react-is@18.3.1)(react@19.3.0)(redux@5.0.1))
@@ -157,7 +157,7 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
-  frontend-modules/socel:
+  frontend-modules/ocean:
     dependencies:
       '@lucide/lab':
         specifier: 'catalog:'

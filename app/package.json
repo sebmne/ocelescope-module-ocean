@@ -10,7 +10,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@instance/socel-module": "workspace:*",
+		"@instance/ocean-module": "workspace:*",
 		"@ocelescope/api-base": "catalog:",
 		"@ocelescope/api-client": "catalog:",
 		"@ocelescope/core": "catalog:",
