@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { GetQuantityTimeBy, Taxonomies, TimeUnit, Unit } from "../../api/ocean";
+import type { Taxonomies, TimeUnit, Unit } from "../../api/ocean";
 import { Page, Section, Spinner } from "../../components";
 import { unitLabel } from "../../lib/units";
 import { useCells, useFlowTotals, useRows, useTime } from "./data/useQuantities";
@@ -11,7 +11,7 @@ import FlowMap from "./parts/FlowMap";
 import OriginGrid from "./parts/OriginGrid";
 import QuantityRows from "./parts/QuantityRows";
 import ScopeBar from "./parts/ScopeBar";
-import TimeView, { type TimeMode } from "./parts/TimeView";
+import TimeView, { type TimeBy, type TimeMode } from "./parts/TimeView";
 
 interface QuantitiesViewProps {
   ocelId: string;
@@ -25,7 +25,7 @@ export default function QuantitiesView({ ocelId, taxonomies, units }: Quantities
   const [chosen, setChosen] = useState<string>();
   const [scope, setScope] = useState<Scope>({});
   const [mode, setMode] = useState<TimeMode>("period");
-  const [by, setBy] = useState<GetQuantityTimeBy>("activity");
+  const [by, setBy] = useState<TimeBy>("activity");
   const [timeUnit, setTimeUnit] = useState<TimeUnit | null>(null);
   const [page, setPage] = useState(1);
 
@@ -37,6 +37,7 @@ export default function QuantitiesView({ ocelId, taxonomies, units }: Quantities
   const time = useTime(ocelId, flowName, scope, by, timeUnit);
   const rows = useRows(ocelId, flowName, scope, page);
   const unit = flow ? unitLabel(units, flow.unit) : "";
+  const matrix = cells.data && toMatrix(cells.data);
 
   // From the latest scope, so that changes made at once all count.
   const change = (update: (scope: Scope) => Scope) => {
@@ -63,11 +64,11 @@ export default function QuantitiesView({ ocelId, taxonomies, units }: Quantities
       {enabled && (
         <>
           <ScopeBar scope={scope} onWiden={(part) => change((current) => widen(current, part))} />
-          {cells.data && <Balance totals={toMatrix(cells.data).total} unit={unit} />}
+          {matrix && <Balance totals={matrix.total} unit={unit} />}
           <Section title="Activity × origin">
-            {cells.data ? (
+            {matrix ? (
               <OriginGrid
-                matrix={toMatrix(cells.data)}
+                matrix={matrix}
                 unit={unit}
                 onSelect={(choice) => change((current) => narrow(current, choice))}
               />
@@ -83,10 +84,14 @@ export default function QuantitiesView({ ocelId, taxonomies, units }: Quantities
               mode={mode}
               by={by}
               timeUnit={timeUnit}
+              order={(by === "activity" ? matrix?.activities : matrix?.objectTypes) ?? []}
+              intervals={matrix?.intervals ?? new Set()}
+              dummies={matrix?.dummies ?? new Set()}
               onMode={setMode}
               onBy={setBy}
               onTimeUnit={setTimeUnit}
               onPeriod={(period) => change((current) => narrow(current, { period }))}
+              onSelect={(choice) => change((current) => narrow(current, choice))}
             />
           </Section>
           <Section title="Quantities">

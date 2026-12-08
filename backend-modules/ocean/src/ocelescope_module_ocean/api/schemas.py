@@ -296,8 +296,12 @@ class Period(ApiModel):
 
 
 class TimeSeries(ApiModel):
+    """The periods from the first to the last quantity, by their starts, also those
+    without any; and what the series consumed and produced in them."""
+
     unit: quantities.TimeUnit
     every: int
+    starts: tuple[datetime, ...]
     periods: tuple[Period, ...]
 
 

@@ -80,10 +80,29 @@ def test_a_scope_narrows_the_quantities(
 def test_quantities_are_summed_per_period_and_series(client: TestClient, socel: str) -> None:
     series = get(client, socel, "time", flow="power", unit="day", by="object")
     assert (series["unit"], series["every"]) == ("day", 1)
+    assert series["starts"] == ["2026-01-01T00:00:00", "2026-01-02T00:00:00"]
     assert series["periods"] == [
         {"start": "2026-01-01T00:00:00", "series": "m1", "consumed": -10, "produced": 0},
         {"start": "2026-01-02T00:00:00", "series": "m2", "consumed": -5.5, "produced": 0},
     ]
+
+
+def test_every_period_is_given_also_one_without_quantities(client: TestClient, socel: str) -> None:
+    series = get(client, socel, "time", flow="power", unit="hour")
+    starts = series["starts"]
+    # From 10:00 on 1 Jan to 10:00 on 2 Jan, both included.
+    assert (starts[0], starts[-1], len(starts)) == (
+        "2026-01-01T10:00:00",
+        "2026-01-02T10:00:00",
+        25,
+    )
+    assert len(series["periods"]) == 2
+    assert get(client, socel, "time", flow="power", activity="pack all parts") == {
+        "unit": "day",
+        "every": 1,
+        "starts": [],
+        "periods": [],
+    }
 
 
 def test_the_unit_is_chosen_to_give_few_periods(client: TestClient, socel: str) -> None:
@@ -94,7 +113,10 @@ def test_the_unit_is_chosen_to_give_few_periods(client: TestClient, socel: str) 
 
 def test_an_interval_is_spread_over_the_periods_it_lasts(client: TestClient, socel: str) -> None:
     assert edit(client, socel, added={"csv": {"content": INTERVAL}}).status_code == 204
-    periods = get(client, socel, "time", flow="power", unit="day", by="activity")["periods"]
+    series = get(client, socel, "time", flow="power", unit="day", by="activity")
+    # The interval ends at midnight, which does not start a period of its own.
+    assert series["starts"][-1] == "2026-01-02T00:00:00"
+    periods = series["periods"]
     interval = [
         (row["start"][:10], row["consumed"])
         for row in periods

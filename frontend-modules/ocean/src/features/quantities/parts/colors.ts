@@ -2,6 +2,8 @@
  * by its icon and sign. Orange and aqua tell consumed and produced apart only where
  * something moves both ways. */
 export const AMOUNT = "var(--accent-9)";
+/** The same blue, for Plotly, which reads no CSS variables: Radix blue 9. */
+export const AMOUNT_HEX = "#0090ff";
 export const CONSUMED = "#f47230";
 export const PRODUCED = "#00b894";
 

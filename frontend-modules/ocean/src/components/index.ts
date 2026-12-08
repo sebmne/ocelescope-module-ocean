@@ -23,6 +23,7 @@ export {
   Text,
   TextField,
 } from "@r4pm/components/ui";
+export { default as Choice } from "./Choice";
 export { default as DirectionIcon } from "./DirectionIcon";
 export { default as Field } from "./Field";
 export { default as FilePicker } from "./FilePicker";
@@ -30,6 +31,7 @@ export { default as FixedTable } from "./FixedTable";
 export { default as Page } from "./Page";
 export { default as RemoveButton } from "./RemoveButton";
 export { default as Section } from "./Section";
+export { default as Sparkline } from "./Sparkline";
 export { default as Stepper } from "./Stepper";
 export { default as TaxonomyChoice } from "./TaxonomyChoice";
 export { default as TypeBadge } from "./TypeBadge";

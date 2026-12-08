@@ -1,20 +1,87 @@
-import type { Period } from "../../../api/ocean";
+import type { TimeSeries } from "../../../api/ocean";
 
 /** The name of the series that holds all but the largest. */
 export const OTHERS = "Others";
 
-export interface TimeRow {
-  /** When the period starts, or, for a level, when it ends. */
-  time: string;
-  series: string;
-  value: number;
+/** What was consumed (negative) and produced in each period, by its index. */
+export interface Moves {
+  consumed: number[];
+  produced: number[];
 }
 
-const nameOf = ({ series }: Period) => series ?? OTHERS;
+/** The periods by their starts, with what moved in each, in all and by series.
+ * A period without quantities has 0, so that areas fall to the ground there. */
+export interface Timeline {
+  starts: string[];
+  total: Moves;
+  series: Map<string, Moves>;
+}
 
-/** The starts of the periods, in order. */
-export const periodStarts = (periods: readonly Period[]): string[] =>
-  [...new Set(periods.map(({ start }) => start))].toSorted();
+const zeros = (length: number): Moves => ({
+  consumed: Array(length).fill(0),
+  produced: Array(length).fill(0),
+});
+
+export function toTimeline({ starts, periods }: TimeSeries): Timeline {
+  const index = new Map(starts.map((start, position) => [start, position]));
+  const total = zeros(starts.length);
+  const series = new Map<string, Moves>();
+  for (const { start, series: name, consumed, produced } of periods) {
+    const position = index.get(start);
+    if (position === undefined) continue;
+    const key = name ?? OTHERS;
+    const moves = series.get(key) ?? zeros(starts.length);
+    moves.consumed[position] += consumed;
+    moves.produced[position] += produced;
+    total.consumed[position] += consumed;
+    total.produced[position] += produced;
+    series.set(key, moves);
+  }
+  return { starts: [...starts], total, series };
+}
+
+/** The directions in which something moves in any period. */
+export const directionsOfMoves = ({ consumed, produced }: Moves): ("consumed" | "produced")[] => [
+  ...(consumed.some((value) => value < 0) ? (["consumed"] as const) : []),
+  ...(produced.some((value) => value > 0) ? (["produced"] as const) : []),
+];
+
+/** The sum of what moved, consumed (negative) and produced. */
+export const sumOf = ({ consumed, produced }: Moves) =>
+  [...consumed, ...produced].reduce((sum, value) => sum + value, 0);
+
+/** The values to draw: how much moves if it moves one way, upwards; and if both,
+ * produced upwards and consumed downwards. */
+export function traces(
+  moves: Moves,
+): { direction: "Amount" | "Consumed" | "Produced"; values: number[] }[] {
+  const directions = directionsOfMoves(moves);
+  if (directions.length < 2) {
+    return [
+      {
+        direction: "Amount",
+        values: moves.consumed.map((consumed, index) => moves.produced[index] - consumed),
+      },
+    ];
+  }
+  return [
+    { direction: "Consumed", values: moves.consumed },
+    { direction: "Produced", values: moves.produced },
+  ];
+}
+
+/** One scale for several: the lowest and highest value any of them draws. */
+export function scaleOf(all: Iterable<Moves>): [number, number] {
+  let low = 0;
+  let high = 0;
+  for (const moves of all) {
+    for (const { values } of traces(moves)) {
+      low = Math.min(low, ...values);
+      high = Math.max(high, ...values);
+    }
+  }
+  return [low, high === low ? low + 1 : high];
+}
 
 /** Where the period from `start` ends: where the next starts, or as far after the
  * last as the one before lasted. */
@@ -26,32 +93,29 @@ export function periodEnd(starts: readonly string[], start: string): string {
   return new Date(time + (time - before)).toISOString().slice(0, 19);
 }
 
-/** What each series added up to in each period: produced minus consumed. */
-export const periodRows = (periods: readonly Period[]): TimeRow[] =>
-  periods.map((period) => ({
-    time: period.start,
-    series: nameOf(period),
-    value: period.consumed + period.produced,
-  }));
-
-/** The running total of each series at the end of each period, from 0 before the
- * first. Every series has a value at every time, so lines do not break. */
-export function levelRows(periods: readonly Period[]): TimeRow[] {
-  const starts = periodStarts(periods);
-  const series = [...new Set(periods.map(nameOf))];
-  const change = new Map(
-    periods.map((period) => [`${nameOf(period)}\u0000${period.start}`, period]),
-  );
-  return series.flatMap((name) => {
-    let level = 0;
-    const first = starts[0] === undefined ? [] : [{ time: starts[0], series: name, value: 0 }];
-    return [
-      ...first,
-      ...starts.map((start) => {
-        const period = change.get(`${name}\u0000${start}`);
-        level += period ? period.consumed + period.produced : 0;
-        return { time: periodEnd(starts, start), series: name, value: level };
-      }),
-    ];
-  });
+/** The running total at the end of each period, from 0 at the first start. */
+export function levelOf({ starts, total }: Timeline): { time: string; level: number }[] {
+  let level = 0;
+  return [
+    ...(starts[0] === undefined ? [] : [{ time: starts[0], level: 0 }]),
+    ...starts.map((start, index) => {
+      level += total.consumed[index] + total.produced[index];
+      return { time: periodEnd(starts, start), level };
+    }),
+  ];
 }
+
+/** The series in the given order, then any others, and those not among the largest
+ * last. */
+export const ordered = (names: Iterable<string>, order: readonly string[]): string[] =>
+  [...names].toSorted((a, b) => {
+    const rank = (name: string) =>
+      name === OTHERS ? Number.MAX_SAFE_INTEGER : order.indexOf(name) + 1 || order.length + 1;
+    return rank(a) - rank(b) || a.localeCompare(b);
+  });
+
+/** Plotly's x of a point, e.g. "2026-01-01" or "2026-01-01 10:00", as a start. */
+export const startOf = (starts: readonly string[], x: unknown) => {
+  const time = Date.parse(`${String(x).replace(" ", "T")}Z`);
+  return starts.find((start) => Date.parse(`${start}Z`) === time);
+};

@@ -40,7 +40,7 @@ export function useTime(
   ocelId: string,
   flow: string,
   scope: Scope,
-  by: GetQuantityTimeBy,
+  by: Exclude<GetQuantityTimeBy, "object">,
   unit: TimeUnit | null,
 ) {
   const version = useLogVersion(ocelId);

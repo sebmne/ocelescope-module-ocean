@@ -1,9 +1,10 @@
 import { CalendarRangeIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import { Badge, DirectionIcon, Flex, Text, TypeBadge } from "../../../components";
+import { Badge, Flex, Text, TypeBadge } from "../../../components";
 import { formatCount, formatSigned } from "../../../lib/format";
 import { directionsOf, largest, type Matrix, moved, shares, type Totals } from "../model/matrix";
 import { AMOUNT, amountTint, CONSUMED, PRODUCED } from "./colors";
+import Directions from "./Directions";
 
 interface OriginGridProps {
   matrix: Matrix;
@@ -30,17 +31,6 @@ const sticky: CSSProperties = {
   zIndex: 1,
   background: "var(--color-panel-solid)",
 };
-
-/** The direction of what moves, by its icons. */
-function Directions({ totals }: { totals: Totals }) {
-  return (
-    <Flex gap="1" align="center" style={{ color: "var(--gray-11)" }}>
-      {directionsOf(totals).map((direction) => (
-        <DirectionIcon key={direction} direction={direction} size={14} />
-      ))}
-    </Flex>
-  );
-}
 
 /** How much moves, on the scale of `scale`: in blue if it moves one way, and split
  * into consumed (orange) and produced (aqua) if both. */
@@ -77,7 +67,7 @@ function Total({ totals, scale, unit }: { totals: Totals; scale: number; unit: s
   return (
     <Flex direction="column" gap="1" justify="center" title={describe(totals, unit)} style={band}>
       <Flex gap="1" align="center">
-        <Directions totals={totals} />
+        <Directions directions={directionsOf(totals)} />
         <Text size="1" color="gray" style={{ fontVariantNumeric: "tabular-nums" }}>
           {formatSigned(totals.consumed + totals.produced)}
         </Text>
@@ -123,7 +113,7 @@ function GridCell({
       }}
     >
       <Flex gap="1" align="center">
-        <Directions totals={cell} />
+        <Directions directions={directionsOf(cell)} />
         <Text size="2" weight="medium" style={{ fontVariantNumeric: "tabular-nums" }}>
           {formatSigned(cell.consumed + cell.produced)}
         </Text>

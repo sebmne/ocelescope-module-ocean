@@ -110,16 +110,25 @@ class Quantities:
         quantity is spread evenly over the time it lasts."""
         query = self._scoped(scope)
         span = self._socel.sql(
-            f"{query.sql} SELECT min(start_time), max(end_time) FROM q", query.params
+            # An interval lasts until just before its end, which can start the next period.
+            f"""{query.sql} SELECT min(start_time), max(CASE WHEN end_time > start_time
+                THEN end_time - INTERVAL 1 MICROSECOND ELSE start_time END) FROM q""",
+            query.params,
         ).fetchone()
         first, last = span if span else (None, None)
         if first is None or last is None:
-            return TimeSeries(unit or "day", every, ())
+            return TimeSeries(unit or "day", every, (), ())
         if unit is None:
             unit, every = _auto_unit(last - first), 1
         if (last - first) / timedelta(days=_UNIT_DAYS[unit] * every) > MAX_PERIODS:
             raise TooManyPeriodsError(MAX_PERIODS)
 
+        width = f"{every} {unit}"
+        starts = self._socel.sql(
+            "SELECT unnest(range(time_bucket(CAST(? AS INTERVAL), ?::TIMESTAMP), "
+            "?::TIMESTAMP + INTERVAL 1 MICROSECOND, CAST(? AS INTERVAL)))",
+            [width, first, last, width],
+        ).fetchall()
         key = _SERIES_COLUMNS[by]
         rows = self._socel.sql(
             f"""{query.sql},
@@ -149,9 +158,11 @@ class Quantities:
                    coalesce(sum(amount) FILTER (amount < 0), 0),
                    coalesce(sum(amount) FILTER (amount > 0), 0)
             FROM pieces GROUP BY period, shown ORDER BY period, shown NULLS LAST""",
-            [*query.params, f"{every} {unit}"],
+            [*query.params, width],
         ).fetchall()
-        return TimeSeries(unit, every, tuple(Period(*row) for row in rows))
+        return TimeSeries(
+            unit, every, tuple(start for (start,) in starts), tuple(Period(*row) for row in rows)
+        )
 
     def rows(self, scope: Scope, page: int, page_size: int) -> RowPage:
         """The scope's quantities in the order of their events' time."""

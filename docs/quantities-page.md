@@ -52,29 +52,38 @@ Generated objects and events are shown apart from the process:
 
 ## Over time
 
-| Mode | Shows |
+The time view follows the matrix: the matrix tells which step causes a flow and
+where, and the time view tells when, for the whole scope and for each of the same
+rows.
+
+| Part | Shows |
 | --- | --- |
-| **Per period** | What each series added up to in each period, produced minus consumed, as stacked bars: produced above the axis, consumed below |
-| **Level** | The running total of each series, from 0 before the first period, like a meter reading. The same idea as item levels in a QEL |
+| **Total** | The scope over time as an area: how much moves in each period. With **Level**, its running total from 0, like a meter reading or an item level in a QEL |
+| **Strips** | One small area for each activity or origin type, in the order of the matrix, with its badge, direction and total. All strips share one scale and one timeline, so their heights and peaks can be compared |
 
-- **Series:** by activity, origin type or origin. The 10 largest are shown, and the
-  rest are summed into **Others**.
-- **Periods:** an hour, day, week, month or year. **Auto** takes the shortest that
-  gives at most 120 periods. At most 1,000 periods are given.
+- **Colours:** as in the matrix. How much moves is blue, and its direction is told by
+  ↓ or ↑. Where something moves both ways, produced is aqua above the axis and
+  consumed orange below, so neither cancels the other.
+- **Choosing:** a point in the total or in a strip narrows the page to its period,
+  and a strip's label to its activity or origin type.
+- **Series:** the 10 largest are shown, and the rest are summed into **Others**.
+- **Periods:** an hour, day, week, month or year, in a dropdown. **Auto** takes the
+  shortest that gives at most 120 periods. At most 1,000 periods are given. Every
+  period from the first to the last is there, also one without quantities, so that
+  areas fall to 0 instead of bridging it.
 - **Intervals** are spread evenly over the time they last. A weekly measurement adds
-  a seventh to each day, and a level rises steadily across the week.
-- **A level** is plotted where its period ends. Within a period it's drawn as a
-  straight line.
-
-Per period shows the net of each series in each period, not consumed and produced
-separately. A series that both consumes and produces in the same period shows only
-the difference. Balance and the totals charts show both.
+  a seventh to each day, and a level rises steadily across the week. An interval
+  lasts until just before its end, so one ending at midnight adds no period after.
+- **A level** is plotted where its period ends.
 
 ## Charts
 
 Over time uses Ocelescope's core charts, so it looks like the rest of Ocelescope:
-`BarChart` for periods and `LineChart` for levels. Activities and object types keep
-their colours from Ocelescope.
+`AreaChart` for the total and `LineChart` for its level. The strips need one scale
+for all, which the core charts can't set, so they are drawn by
+[`components/Sparkline.tsx`](../frontend-modules/ocean/src/components/Sparkline.tsx):
+an area on r4pm's `ThemedPlot` with the look and side margins of the core charts,
+so that the timelines line up.
 
 Activity × origin is not a chart but a grid of r4pm components
 ([`OriginGrid.tsx`](../frontend-modules/ocean/src/features/quantities/parts/OriginGrid.tsx)):
@@ -84,12 +93,10 @@ columns, each cell shows consumed and produced, and choosing works with the
 keyboard. With many activities, the grid scrolls sideways and keeps the object
 types in view.
 
-Known limits of the core charts:
-
-- **Bar labels:** `BarChart` labels up to 24 bars with SI prefixes, so 0.55 reads
-  `550m`. This can be mistaken for metres.
-- **One series:** `BarChart` colours every bar of a single series by its label. The
-  page leaves out the activity colours then, so the bars share one colour.
+A known limit: `AreaChart` draws smooth curves between periods, and the strips do
+the same to match. Between a period without quantities and a large one, the curve
+can swing a little past the values themselves. The hover shows the exact amount of
+each period.
 
 ## Backend
 
