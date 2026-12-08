@@ -30,16 +30,15 @@ filtered log still has are counted.
 | Part | Shows |
 | --- | --- |
 | **Flow map** | Every flow, grouped by the root of its type (Energy, Material, Emission). Each tile shows which ways the flow moves, the number of quantities, the unit, and the share at dummy objects. Tiles don't compare amounts, as units differ |
-| **Scope** | What the page is narrowed to: an activity, an origin type, an origin and a period. Each can be removed |
+| **Scope** | What the page is narrowed to: an activity, an origin type and a period. Each can be removed |
 | **Balance** | Consumed, produced and net of the scope, and the number of quantities |
 | **Activity × origin** | A grid of object types by activities. Each cell shows its direction and net, and is tinted by how much moves; one that moves both ways also shows how much each. Totals of each row and column are at its end, as bars on one scale |
 | **Over time** | Per period, or as a level, by activity, origin type or origin |
 | **Quantities** | The rows behind the totals, by time, 50 at a time |
 
 **Choosing narrows everything.** A cell narrows to its activity and origin type, an
-activity or origin type to itself, a bar in the time chart to its period, and an
-object in the rows to that object. Cells and labels are buttons, so the keyboard
-works too.
+activity or origin type to itself, and a bar in the time chart to its period. Cells
+and labels are buttons, so the keyboard works too.
 
 ### Dummies and intervals
 

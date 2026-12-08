@@ -60,14 +60,14 @@ test("the chosen flow is kept while it is there", () => {
   assert.equal(chosenFlow([], "a"), undefined);
 });
 
-test("a scope narrows and widens, and lets go of an object of another type", () => {
-  const scope = narrow({ objectType: "Truck", object: "t1" }, { activity: "Load" });
-  assert.deepEqual(scope, { objectType: "Truck", object: "t1", activity: "Load" });
+test("a scope narrows and widens", () => {
+  const scope = narrow({ objectType: "Truck" }, { activity: "Load" });
+  assert.deepEqual(scope, { objectType: "Truck", activity: "Load" });
   assert.deepEqual(narrow(scope, { objectType: "Forklift" }), {
     objectType: "Forklift",
     activity: "Load",
   });
-  assert.deepEqual(widen(scope, "object"), { objectType: "Truck", activity: "Load" });
+  assert.deepEqual(widen(scope, "objectType"), { activity: "Load" });
   const period = { start: "2026-01-01T00:00:00", end: "2026-01-02T00:00:00" };
   assert.deepEqual(scopeParams({ period }), period);
 });

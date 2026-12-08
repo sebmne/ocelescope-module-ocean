@@ -15,7 +15,6 @@ export default function ScopeBar({
     scope.activity && (["activity", <TypeBadge scope="activity" name={scope.activity} />] as const),
     scope.objectType &&
       (["objectType", <TypeBadge scope="objectType" name={scope.objectType} />] as const),
-    scope.object && (["object", <Badge size="2">{scope.object}</Badge>] as const),
     scope.period &&
       ([
         "period",
